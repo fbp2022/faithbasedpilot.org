@@ -26,15 +26,81 @@
     p.appendChild(a);
   });
 
-  /* ---------- Valiant Faith initiative navigation ---------- */
-  document.querySelectorAll("#primary-nav, .footer-nav").forEach(function (nav) {
-    if (nav.querySelector('a[href="valiant-faith.html"]')) return;
+  /* ---------- Projects navigation ---------- */
+  var projects = [
+    {
+      href: "genealogy.html",
+      name: "Biblical Genealogy",
+      description: "Follow the families of Scripture from star to star."
+    },
+    {
+      href: "valiant-faith.html",
+      name: "Valiant Faith",
+      description: "Read and share prayers on the Living Prayer Wall."
+    }
+  ];
+  var currentPath = window.location.pathname;
+
+  function projectLink(project, includeDescription) {
     var link = document.createElement("a");
-    link.href = "valiant-faith.html";
-    link.textContent = "Valiant Faith";
-    if (window.location.pathname.endsWith("/valiant-faith.html")) link.setAttribute("aria-current", "page");
+    link.href = project.href;
+    if (currentPath.endsWith("/" + project.href) ||
+        currentPath.endsWith("/" + project.href.replace(/\.html$/, ""))) {
+      link.setAttribute("aria-current", "page");
+    }
+    if (includeDescription) {
+      var title = document.createElement("strong");
+      var description = document.createElement("span");
+      title.textContent = project.name;
+      description.textContent = project.description;
+      link.append(title, description);
+    } else {
+      link.textContent = project.name;
+    }
+    return link;
+  }
+
+  var primaryNav = document.getElementById("primary-nav");
+  if (primaryNav) {
+    var projectMenu = document.createElement("details");
+    var projectSummary = document.createElement("summary");
+    var projectItems = document.createElement("div");
+    projectMenu.className = "project-menu";
+    projectSummary.textContent = "Projects";
+    projectItems.className = "project-menu__items";
+    projects.forEach(function (project) {
+      var existing = primaryNav.querySelector('a[href="' + project.href + '"]');
+      if (existing) existing.remove();
+      projectItems.appendChild(projectLink(project, true));
+    });
+    if (projectItems.querySelector("[aria-current]")) {
+      projectMenu.classList.add("project-menu--current");
+    }
+    projectMenu.append(projectSummary, projectItems);
+    primaryNav.insertBefore(projectMenu, primaryNav.querySelector('a[href="fbp.html#contact"]'));
+
+    document.addEventListener("click", function (event) {
+      if (projectMenu.open && !projectMenu.contains(event.target)) projectMenu.open = false;
+    });
+    projectMenu.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !projectMenu.contains(event.relatedTarget)) projectMenu.open = false;
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && projectMenu.open) {
+        event.preventDefault();
+        projectMenu.open = false;
+        projectSummary.focus();
+      }
+    });
+  }
+
+  document.querySelectorAll(".footer-nav").forEach(function (nav) {
     var contact = nav.querySelector('a[href="fbp.html#contact"]');
-    nav.insertBefore(link, contact);
+    projects.forEach(function (project) {
+      if (!nav.querySelector('a[href="' + project.href + '"]')) {
+        nav.insertBefore(projectLink(project, false), contact);
+      }
+    });
   });
 
   /* ---------- Mobile nav ---------- */
@@ -46,6 +112,7 @@
     function close() {
       menu.classList.remove("open");
       if (backdrop) backdrop.classList.remove("open");
+      if (projectMenu) projectMenu.open = false;
       toggle.setAttribute("aria-expanded", "false");
       document.body.style.overflow = "";
     }
@@ -63,7 +130,10 @@
       if (e.target.closest("a")) close();
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && menu.classList.contains("open")) close();
+      if (e.key === "Escape" && !e.defaultPrevented && menu.classList.contains("open")) {
+        close();
+        toggle.focus();
+      }
     });
     window.matchMedia("(min-width: 1101px)").addEventListener("change", function (m) {
       if (m.matches) close();
