@@ -36,7 +36,7 @@
     {
       href: "atlas-scripturae.html",
       name: "Atlas Scripturae",
-      description: "Explore the places and journeys of Scripture."
+      description: "Explore Scripture, historical geography, and source-linked studies."
     },
     {
       href: "valiant-faith.html",
