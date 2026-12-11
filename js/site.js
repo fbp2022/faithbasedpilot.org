@@ -34,6 +34,11 @@
       description: "Follow the families of Scripture from star to star."
     },
     {
+      href: "atlas-scripturae.html",
+      name: "Atlas Scripturae",
+      description: "Explore the places and journeys of Scripture."
+    },
+    {
       href: "valiant-faith.html",
       name: "Valiant Faith",
       description: "Read and share prayers on the Living Prayer Wall."
