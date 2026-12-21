@@ -1,0 +1,38 @@
+name: Verify FBP homepage and project pages
+on:
+  push:
+    branches: [preview/home-projects-community-2026]
+    paths:
+      - 'fbp.html'
+      - 'projects.html'
+      - 'genealogy.html'
+      - 'valiant-faith.html'
+      - 'atlas-scripturae.html'
+      - 'css/projects.css'
+      - 'js/site.js'
+      - 'images/project-previews/**'
+      - 'scripts/check-fbp-pages.mjs'
+      - '.github/workflows/check-fbp-pages.yml'
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
+    timeout-minutes: 9
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test library
+        run: npm install --no-save --ignore-scripts playwright@1.55.0
+      - name: Check pages, keyboard access and responsive screenshots
+        run: node scripts/check-fbp-pages.mjs
+      - name: Upload complete visual review images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fbp-home-projects-desktop-mobile
+          path: site-screens
+          retention-days: 7
