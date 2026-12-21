@@ -37,7 +37,7 @@
 .updates .wrap { padding-block:clamp(2.75rem,4.5vw,4rem); }
 .updates strong, .updates .kicker { color:var(--gold-brt); }
 .example { border-left:1px solid var(--gold); padding-left:clamp(2rem,4vw,4rem); }
-.example .kicker { margin-bottom:.45rem; }
+.example .kicker { display:flex; margin-bottom:.45rem; }
 .example a { font:600 1.55rem/1.35 var(--font-display); }
 .example p:last-child { margin-top:.7rem; }
 .visit { text-align:center; }

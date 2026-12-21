@@ -24,7 +24,7 @@ const assert=require('node:assert/strict');
  await p.locator('main .btn').first().focus();
  await p.keyboard.press('Tab');
  assert.equal(await p.evaluate(()=>document.activeElement.hash),'#together');
- await p.keyboard.press('Enter');await p.waitForURL('**/#together');
+ await p.keyboard.press('Enter');await p.waitForURL(root+'community.html#together');
  await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('href')),'atlas-scripturae.html');
  await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('href')),'https://discord.gg/H4fNPSzPjc');
  console.log('PASS',width);await p.close();
