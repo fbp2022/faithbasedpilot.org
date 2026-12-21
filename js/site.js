@@ -82,6 +82,14 @@
     projectMenu.className = "project-menu";
     projectSummary.textContent = "Projects";
     projectItems.className = "project-menu__items";
+    var allProjects=document.createElement("a");
+    allProjects.href="projects.html";
+    allProjects.textContent="All Projects";
+    if (currentPath.endsWith("/projects.html") || currentPath.endsWith("/projects")) {
+      allProjects.setAttribute("aria-current","page");
+      projectMenu.classList.add("project-menu--current");
+    }
+    projectItems.appendChild(allProjects);
     projects.forEach(function (project) {
       var existing = primaryNav.querySelector('a[href="' + project.href + '"]');
       if (existing) existing.remove();
@@ -110,6 +118,12 @@
 
   document.querySelectorAll(".footer-nav").forEach(function (nav) {
     var contact = nav.querySelector('a[href="fbp.html#contact"]');
+    if (!nav.querySelector('a[href="projects.html"]')) {
+      var allProjectsLink=document.createElement("a");
+      allProjectsLink.href="projects.html";
+      allProjectsLink.textContent="All Projects";
+      nav.insertBefore(allProjectsLink,contact);
+    }
     projects.forEach(function (project) {
       if (!nav.querySelector('a[href="' + project.href + '"]')) {
         nav.insertBefore(projectLink(project, false), contact);
