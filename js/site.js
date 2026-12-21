@@ -26,6 +26,15 @@
     p.appendChild(a);
   });
 
+  /* Include Community in shared menus on pages with older static headers. */
+  document.querySelectorAll("#primary-nav, .footer-nav").forEach(function (nav) {
+    if (nav.querySelector('a[href="community.html"]')) return;
+    var link = document.createElement("a");
+    link.href = "community.html";
+    link.textContent = "Community";
+    nav.insertBefore(link, nav.querySelector('a[href="fbp.html#contact"]'));
+  });
+
   /* ---------- Projects navigation ---------- */
   var projects = [
     {
