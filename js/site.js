@@ -51,6 +51,11 @@
       href: "valiant-faith.html",
       name: "Valiant Faith",
       description: "Read and share prayers on the Living Prayer Wall."
+    },
+    {
+      href: "steward-os.html",
+      name: "Steward OS",
+      description: "A better way to steward your digital life."
     }
   ];
   var currentPath = window.location.pathname;

@@ -20,7 +20,7 @@ let failures=[];
 await fs.mkdir('site-screens',{recursive:true});
 try{
  for(const size of [{width:1440,height:900,label:'desktop'},{width:390,height:844,label:'mobile'},{width:320,height:740,label:'small-phone'}]){
-  for(const file of ['fbp.html','projects.html','genealogy.html','valiant-faith.html','atlas-scripturae.html']){
+  for(const file of ['fbp.html','projects.html','genealogy.html','valiant-faith.html','atlas-scripturae.html','steward-os.html']){
    const page=await browser.newPage({viewport:{width:size.width,height:size.height},reducedMotion:'reduce'});
    try{
     const response=await page.goto('http://127.0.0.1:8976/'+file,{waitUntil:'domcontentloaded',timeout:25000});
@@ -34,12 +34,13 @@ try{
     assert((await logo.getAttribute('src'))==='images/compasslogo.png','FBP original logo is required');
     if(file==='projects.html'){
       assert(await page.getByRole('heading',{name:'Two purposes. One foundation.'}).isVisible());
-      assert.equal(await page.locator('.project-card').count(),3);
+      assert.equal(await page.locator('.project-card').count(),4);
     }
     if(file==='fbp.html'){
       assert(await page.locator('.fbp-launch').isVisible());
       assert.equal(await page.locator('.fbp-launch a[href="https://discord.gg/H4fNPSzPjc"]').count(),1);
       assert(await page.locator('a[href="projects.html"].fbp-homeprojects__cta').isVisible());
+      assert(await page.locator('main a[href="steward-os.html"]').isVisible());
     }
     const projectMenu=page.locator('.project-menu summary');
     assert(await projectMenu.count()===1);
