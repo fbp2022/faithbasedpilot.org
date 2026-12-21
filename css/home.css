@@ -143,3 +143,21 @@
   .fbp-home .home-logbook .tiles { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .fbp-home .home-contact .contact-card { padding: 1rem; }
 }
+
+/* Keep the desktop reading path tight and use the available horizontal space. */
+@media(min-width: 861px) {
+  .fbp-home .hero__title { font-size: clamp(2.9rem,4.45vw,3.9rem); text-wrap: initial; }
+  .fbp-home .home-logbook .split,
+  .fbp-home .home-beliefs .split { grid-template-columns: 320px minmax(0,1fr); align-items: center; gap: 1.5rem; }
+  .fbp-home .home-logbook .tiles { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .fbp-home .home-logbook .tile { flex-direction: column; text-align: center; justify-content: center; min-height: 76px; }
+  .fbp-home .home-logbook .tile__icon { width: 24px; height: 24px; flex-basis: auto; }
+  .fbp-home .footer-nav { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .9rem; align-content: start; }
+  .fbp-home .footer-nav h4 { grid-column: 1/-1; }
+}
+@media(min-width: 861px) and (max-width: 1050px) {
+  .fbp-home .home-logbook .split,
+  .fbp-home .home-beliefs .split { grid-template-columns: 265px minmax(0,1fr); }
+  .fbp-home .home-logbook .tiles { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+.fbp-home #daily-verse a, .fbp-home .home-contact .contact-card a.email { color: #805c20; }
