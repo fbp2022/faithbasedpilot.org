@@ -10,18 +10,17 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
     timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install browser
-        run: |
-          npm install --no-save --ignore-scripts playwright@1.55.0
-          npx playwright install --with-deps chromium
+      - name: Install Playwright library
+        run: npm install --no-save --ignore-scripts playwright@1.55.0
       - name: Capture genuine public apps
         run: node scripts/capture-project-previews.mjs
       - name: Commit preview images to review branch
@@ -31,5 +30,6 @@ jobs:
           git add images/project-previews
           if ! git diff --cached --quiet; then
             git commit -m "Add actual project app screenshots [skip ci]"
+            git pull --rebase origin preview/home-projects-community-2026
             git push origin HEAD:preview/home-projects-community-2026
           fi
