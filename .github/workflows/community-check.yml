@@ -1,0 +1,33 @@
+name: Community layout checks
+on:
+  push:
+    branches: [qa-community-layout]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            css
+            js
+            images/compasslogo.png
+            fbp.html
+            community.html
+          sparse-checkout-cone-mode: false
+      - name: Check page and capture full views
+        run: |
+          npm install --ignore-scripts --no-save playwright-core@1.55.0
+          mkdir shots
+          python3 -m http.server 8000 -b 127.0.0.1 &
+          node community-test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: community-screens
+          path: shots
+          retention-days: 2
