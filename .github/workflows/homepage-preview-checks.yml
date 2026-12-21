@@ -1,0 +1,56 @@
+name: Homepage preview checks
+on:
+  push:
+    branches: [qa-homepage-refinement]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright-core
+      - name: Check homepage on desktop and mobile
+        run: |
+          python3 -m http.server 8765 >/tmp/fbp-preview.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import assert from 'node:assert/strict';
+          import {mkdir} from 'node:fs/promises';
+          const browser=await chromium.launch({channel:'chrome',args:['--no-sandbox']});
+          await mkdir('homepage-qa',{recursive:true});
+          for(const width of [1440,390,320]){
+            const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+            await page.goto('http://localhost:8765/fbp.html',{waitUntil:'networkidle'});
+            await page.evaluate(async()=>{for(const i of document.images)i.loading='eager';await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));await document.fonts.ready;});
+            const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,failed:[...document.images].filter(i=>!i.naturalWidth).map(i=>i.src)}));
+            assert.equal(dimensions.failed.length,0,JSON.stringify(dimensions));
+            assert.ok(dimensions.document<=width,JSON.stringify(dimensions));
+            assert.equal(await page.locator('a').filter({hasText:'Join the Discord'}).first().getAttribute('href'),'https://discord.gg/H4fNPSzPjc');
+            assert.equal(await page.locator('.home-project h3').first().textContent(),'Innumerable');
+            await page.screenshot({path:'homepage-qa/home-'+width+'.png',fullPage:true});
+            await page.keyboard.press('Tab');
+            assert.equal(await page.evaluate(()=>document.activeElement.textContent.trim()),'Skip to content');
+            if(width<700){
+              await page.locator('[data-nav-toggle]').click();
+              assert.equal(await page.locator('[data-nav-toggle]').getAttribute('aria-expanded'),'true');
+              assert.ok(await page.locator('#primary-nav a[href="community.html"]').isVisible());
+              await page.keyboard.press('Escape');
+              assert.equal(await page.locator('[data-nav-toggle]').getAttribute('aria-expanded'),'false');
+            }
+            await page.getByRole('link',{name:'See what’s inside'}).click();
+            assert.equal(await page.locator('h1').textContent(),'Faith Based Pilot Community');
+            assert.equal(await page.locator('a').filter({hasText:'Join the Discord'}).count(),2);
+            console.log('PASS',width,JSON.stringify(dimensions));
+            await page.close();
+          }
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homepage-qa
+          path: homepage-qa/
